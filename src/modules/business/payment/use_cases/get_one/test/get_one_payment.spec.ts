@@ -22,14 +22,12 @@ describe('PaymentGetOneService', () => {
         description: 'Assinatura Plano Pro',
         status: 'pending',
         idempotency_key: 'idem_123',
+        payment_gateway_id: 'jsf_charge_001',
       },
       'pay_001',
     );
-
     await paymentRepository.create(payment);
-
     const result = await sut.execute({ id: 'pay_001' });
-
     expect(result).toBeDefined();
     expect(result._id).toBe('pay_001');
     expect(result).toEqual(payment);
@@ -37,7 +35,6 @@ describe('PaymentGetOneService', () => {
 
   it('should throw AppError 404 when payment is not found', async () => {
     const findPromise = sut.execute({ id: 'non_existent_id' });
-
     await expect(findPromise).rejects.toBeInstanceOf(AppError);
     await expect(findPromise).rejects.toMatchObject({
       message: 'Pagamento não encontrado',

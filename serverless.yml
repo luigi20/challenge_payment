@@ -7,10 +7,14 @@ provider:
   stage: dev
 
   environment:
-    NODE_ENV: development
+    DATABASE_URL: ${env:DATABASE_URL}
+    NODE_ENV: ${env:NODE_ENV}
     FRONTEND_LOCAL: ${env:FRONTEND_LOCAL}
+    JUNTOS_SE_FAZ_API_TOKEN_PAYMENT: ${env:JUNTOS_SE_FAZ_API_TOKEN_PAYMENT}
+    JUNTOS_SE_FAZ_API_URL_PAYMENT: ${env:JUNTOS_SE_FAZ_API_URL_PAYMENT}
     JWT_PRIVATE_KEY: ${env:JWT_PRIVATE_KEY}
     JWT_PUBLIC_KEY: ${env:JWT_PUBLIC_KEY}
+
 plugins:
   - serverless-offline
   - serverless-dotenv-plugin

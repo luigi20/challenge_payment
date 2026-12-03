@@ -13,7 +13,6 @@ describe('PaymentGetAllService', () => {
 
   it('should return an empty array when there are no payments', async () => {
     const result = await sut.execute();
-
     expect(result).toEqual([]);
     expect(result).toHaveLength(0);
   });
@@ -28,10 +27,10 @@ describe('PaymentGetAllService', () => {
         description: 'Primeiro pagamento',
         status: 'pending',
         idempotency_key: 'idem_001',
+        payment_gateway_id: 'jsf_charge_001',
       },
       'pay_001',
     );
-
     const payment2 = new Payment(
       {
         order_id: 'order_002',
@@ -41,15 +40,13 @@ describe('PaymentGetAllService', () => {
         description: 'Segundo pagamento',
         status: 'pending',
         idempotency_key: 'idem_002',
+        payment_gateway_id: 'jsf_charge_002',
       },
       'pay_002',
     );
-
     await paymentRepository.create(payment1);
     await paymentRepository.create(payment2);
-
     const result = await sut.execute();
-
     expect(result).toHaveLength(2);
     expect(result).toEqual([payment1, payment2]);
   });

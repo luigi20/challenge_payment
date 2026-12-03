@@ -10,6 +10,7 @@ describe('Create Payment', () => {
       description: 'Payment for order 123',
       idempotency_key: 'idempotent_key_123',
       status: 'pending',
+      payment_gateway_id: 'gateway_123',
     });
     expect(payment).toBeTruthy();
   });

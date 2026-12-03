@@ -1,15 +1,15 @@
-# Etapa de build
 FROM node:24-bookworm
 
 WORKDIR /app
-COPY prisma ./prisma
-COPY package*.json ./
 
-RUN yarn
-RUN npx prisma generate
+COPY package.json yarn.lock ./
+RUN yarn install --frozen-lockfile
+
 COPY . .
+
+RUN npx prisma generate --schema=./src/infra/database/prisma/schema.prisma
+RUN yarn build
 
 EXPOSE 3333
 
-CMD npx prisma migrate dev
-
+CMD ["yarn", "serverless", "offline", "--host", "0.0.0.0", "--httpPort", "3333"]

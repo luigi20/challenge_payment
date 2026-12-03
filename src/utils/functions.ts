@@ -13,3 +13,19 @@ export function Different_Payload(
     payment.description !== request.description
   );
 }
+
+export function MapStatus(gatewayStatus?: string): string {
+  switch (gatewayStatus?.toUpperCase()) {
+    case 'PAID':
+    case 'APPROVED':
+    case 'COMPLETED':
+      return 'PAID';
+    case 'FAILED':
+    case 'DECLINED':
+    case 'CANCELED':
+    case 'CANCELLED':
+      return 'FAILED';
+    default:
+      return 'PENDING';
+  }
+}

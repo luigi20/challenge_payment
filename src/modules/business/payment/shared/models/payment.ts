@@ -3,6 +3,7 @@ import { Replace } from '@utils/helper';
 
 export interface Payment_Props {
   order_id: string;
+  payment_gateway_id: string;
   amount: number;
   currency: string;
   method: string;
@@ -69,6 +70,14 @@ export class Payment {
 
   public set description(description: string) {
     this.props.description = description;
+  }
+
+  public get payment_gateway_id(): string {
+    return this.props.payment_gateway_id;
+  }
+
+  public set payment_gateway_id(payment_gateway_id: string) {
+    this.props.payment_gateway_id = payment_gateway_id;
   }
 
   public get order_id(): string {

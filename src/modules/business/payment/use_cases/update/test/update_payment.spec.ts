@@ -2,17 +2,29 @@ import { InMemoryPaymentRepository } from '@modules/business/payment/shared/mode
 import { PaymentUpdateService } from '../service/update_payment';
 import { Payment } from '@modules/business/payment/shared/models/payment';
 import { AppError } from '@utils/app_error';
+import { IPaymentGateway } from '@modules/manager/abstract_class/IPaymentGateway';
 
 describe('PaymentUpdateService', () => {
   let paymentRepository: InMemoryPaymentRepository;
+  let paymentGateway: jest.Mocked<IPaymentGateway>;
   let paymentUpdateService: PaymentUpdateService;
 
   beforeEach(() => {
     paymentRepository = new InMemoryPaymentRepository();
-    paymentUpdateService = new PaymentUpdateService(paymentRepository);
+    paymentGateway = {
+      createCharge: jest.fn(),
+      updateCharge: jest.fn().mockResolvedValue({
+        provider_payment_id: 'jsf_charge_001',
+        status: 'CANCELED',
+      }),
+    };
+    paymentUpdateService = new PaymentUpdateService(
+      paymentRepository,
+      paymentGateway,
+    );
   });
 
-  it('should update an existing payment', async () => {
+  it('should update an existing payment and preserve provider_payment_id', async () => {
     const existing = new Payment(
       {
         order_id: 'order_123',
@@ -22,6 +34,7 @@ describe('PaymentUpdateService', () => {
         description: 'Pagamento inicial',
         status: 'PENDING',
         idempotency_key: 'idem_001',
+        payment_gateway_id: 'jsf_charge_001',
       },
       'pay_001',
     );
@@ -42,6 +55,7 @@ describe('PaymentUpdateService', () => {
     expect(updated.amount).toBe(15000);
     expect(updated.status).toBe('PAID');
     expect(updated.description).toBe('Pagamento atualizado');
+    expect(updated.payment_gateway_id).toBe('jsf_charge_001');
     expect(paymentRepository.list_payment).toHaveLength(1);
     expect(paymentRepository.list_payment[0].status).toBe('PAID');
   });
@@ -75,6 +89,7 @@ describe('PaymentUpdateService', () => {
         description: 'Pagamento A',
         status: 'PENDING',
         idempotency_key: 'shared_key',
+        payment_gateway_id: 'jsf_charge_a',
       },
       'pay_a',
     );
@@ -88,6 +103,7 @@ describe('PaymentUpdateService', () => {
         description: 'Pagamento B',
         status: 'PENDING',
         idempotency_key: 'other_key',
+        payment_gateway_id: 'jsf_charge_b',
       },
       'pay_b',
     );

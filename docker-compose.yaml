@@ -5,13 +5,13 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: 4l9u2i7s
-      POSTGRES_DB: everest
+      POSTGRES_DB: challenge_payment
     ports:
       - '5433:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U postgres -d everest']
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d challenge_payment']
       interval: 5s
       timeout: 5s
       retries: 10
@@ -22,7 +22,7 @@ services:
   pgadmin:
     image: dpage/pgadmin4:latest
     container_name: pgadmin_challenge_payment
-    restart: always
+    restart: unless-stopped
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@admin.com
       PGADMIN_DEFAULT_PASSWORD: admin
@@ -37,20 +37,28 @@ services:
       - pgadmindata:/var/lib/pgadmin
 
   migrate:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: nest_migrate_challenge_payment
     env_file:
       - .env
     depends_on:
       postgres:
         condition: service_healthy
-    command: sh -c "yarn prisma migrate deploy && npx prisma generate"
+    command: >
+      sh -c "npx prisma migrate deploy --schema=./src/infra/database/prisma/schema.prisma &&
+      npx prisma generate --schema=./src/infra/database/prisma/schema.prisma &&
+      npx prisma db seed --schema=./src/infra/database/prisma/schema.prisma"
     networks:
       - app-network
 
   api:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: nest_api_challenge_payment
+    restart: unless-stopped
     env_file:
       - .env
     ports:
@@ -62,7 +70,8 @@ services:
         condition: service_completed_successfully
     volumes:
       - .:/app
-    command: sh -c "yarn prisma db seed && yarn start:dev"
+      - /app/node_modules
+      - /app/dist
     networks:
       - app-network
 

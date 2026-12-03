@@ -1,5 +1,6 @@
 import { Payment } from '@modules/business/payment/shared/models/payment';
 import { IPaymentRepository } from '@modules/business/payment/shared/models/repositories/abstract_class/iPayment-repository';
+import { IPaymentGateway } from '@modules/manager/abstract_class/IPaymentGateway';
 import { Injectable } from '@nestjs/common';
 import { AppError } from '@utils/app_error';
 
@@ -16,7 +17,10 @@ interface IPaymentRequest {
 
 @Injectable()
 export class PaymentUpdateService {
-  constructor(private readonly payment_repository: IPaymentRepository) {}
+  constructor(
+    private readonly payment_repository: IPaymentRepository,
+    private readonly payment_gateway: IPaymentGateway,
+  ) {}
 
   public async execute({
     id,
@@ -38,6 +42,15 @@ export class PaymentUpdateService {
         409,
       );
     }
+    const charge = await this.payment_gateway.updateCharge({
+      order_id,
+      amount,
+      currency,
+      method,
+      description,
+      idempotency_key,
+      payment_gateway_id: payment_exists.payment_gateway_id,
+    });
     const payment = new Payment(
       {
         order_id,
@@ -47,6 +60,7 @@ export class PaymentUpdateService {
         description,
         status,
         idempotency_key,
+        payment_gateway_id: charge.provider_payment_id,
       },
       id,
     );
