@@ -7,9 +7,8 @@ export interface Payment_Props {
   currency: string;
   method: string;
   description: string;
-  provider: string;
-  provider_payment_id: string;
   idempotency_key: string;
+  status: string;
   created_at: Date;
   updated_at: Date;
 }
@@ -96,27 +95,19 @@ export class Payment {
     this.props.method = method;
   }
 
-  public get provider(): string {
-    return this.props.provider;
-  }
-
-  public set provider(provider: string) {
-    this.props.provider = provider;
-  }
-
-  public get provider_payment_id(): string {
-    return this.props.provider_payment_id;
-  }
-
-  public set provider_payment_id(provider_payment_id: string) {
-    this.props.provider_payment_id = provider_payment_id;
-  }
-
   public get idempotency_key(): string {
     return this.props.idempotency_key;
   }
 
   public set idempotency_key(idempotency_key: string) {
     this.props.idempotency_key = idempotency_key;
+  }
+
+  public get status(): string {
+    return this.props.status;
+  }
+
+  public set status(status: string) {
+    this.props.status = status;
   }
 }

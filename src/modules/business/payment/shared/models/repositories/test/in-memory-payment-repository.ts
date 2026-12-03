@@ -2,6 +2,13 @@ import { Payment } from '../../payment';
 import { IPaymentRepository } from '../abstract_class/iPayment-repository';
 
 export class InMemoryPaymentRepository implements IPaymentRepository {
+  async findByIdempotencyKey(idempotency_key: string): Promise<Payment | null> {
+    const payment = this.list_payment.find(
+      (item) => item.idempotency_key === idempotency_key,
+    );
+    if (!payment) return null;
+    return payment;
+  }
   async find_all(): Promise<Payment[]> {
     return this.list_payment;
   }

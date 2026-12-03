@@ -10,8 +10,7 @@ interface IPaymentRequest {
   currency: string;
   method: string;
   description: string;
-  provider: string;
-  provider_payment_id: string;
+  status: string;
   idempotency_key: string;
 }
 
@@ -26,10 +25,19 @@ export class PaymentUpdateService {
     currency,
     method,
     description,
-    provider,
-    provider_payment_id,
+    status,
     idempotency_key,
   }: IPaymentRequest): Promise<Payment> {
+    const payment_exists = await this.payment_repository.find_one(id);
+    if (!payment_exists) throw new AppError('Pagamento não encontrado', 404);
+    const payment_with_key =
+      await this.payment_repository.findByIdempotencyKey(idempotency_key);
+    if (payment_with_key._id !== payment_exists._id) {
+      throw new AppError(
+        'Chave de idempotência já pertence a outro pagamento',
+        409,
+      );
+    }
     const payment = new Payment(
       {
         order_id,
@@ -37,14 +45,11 @@ export class PaymentUpdateService {
         currency,
         method,
         description,
-        provider,
-        provider_payment_id,
+        status,
         idempotency_key,
       },
       id,
     );
-    const payment_exists = await this.payment_repository.find_one(id);
-    if (!payment_exists) throw new AppError('Pagamento não encontrado', 404);
     await this.payment_repository.update(payment);
     return payment;
   }

@@ -5,64 +5,56 @@ import { AppError } from '@utils/app_error';
 
 describe('PaymentUpdateService', () => {
   let paymentRepository: InMemoryPaymentRepository;
-  let sut: PaymentUpdateService;
+  let paymentUpdateService: PaymentUpdateService;
 
   beforeEach(() => {
     paymentRepository = new InMemoryPaymentRepository();
+    paymentUpdateService = new PaymentUpdateService(paymentRepository);
   });
 
   it('should update an existing payment', async () => {
-    const existingPayment = new Payment(
+    const existing = new Payment(
       {
         order_id: 'order_123',
         amount: 10000,
         currency: 'BRL',
         method: 'PIX',
-        description: 'Pedido inicial',
-        provider: 'juntos_se_faz',
-        provider_payment_id: 'prov_123',
-        idempotency_key: 'idem_123',
+        description: 'Pagamento inicial',
+        status: 'PENDING',
+        idempotency_key: 'idem_001',
       },
       'pay_001',
     );
+    await paymentRepository.create(existing);
 
-    await paymentRepository.create(existingPayment);
-    const updatePaymentService = new PaymentUpdateService(paymentRepository);
-    const updatedPayment = await updatePaymentService.execute({
+    const updated = await paymentUpdateService.execute({
       id: 'pay_001',
       order_id: 'order_123',
       amount: 15000,
       currency: 'BRL',
       method: 'PIX',
-      description: 'Pedido atualizado',
-      provider: 'juntos_se_faz',
-      provider_payment_id: 'prov_123_upd',
-      idempotency_key: 'idem_123',
+      description: 'Pagamento atualizado',
+      status: 'PAID',
+      idempotency_key: 'idem_001',
     });
 
-    expect(updatedPayment._id).toBe('pay_001');
-    expect(updatedPayment.amount).toBe(15000);
-    expect(updatedPayment.description).toBe('Pedido atualizado');
-    expect(updatedPayment.provider_payment_id).toBe('prov_123_upd');
-
+    expect(updated._id).toBe('pay_001');
+    expect(updated.amount).toBe(15000);
+    expect(updated.status).toBe('PAID');
+    expect(updated.description).toBe('Pagamento atualizado');
     expect(paymentRepository.list_payment).toHaveLength(1);
-    expect(paymentRepository.list_payment[0].amount).toBe(15000);
-    expect(paymentRepository.list_payment[0].description).toBe(
-      'Pedido atualizado',
-    );
+    expect(paymentRepository.list_payment[0].status).toBe('PAID');
   });
 
   it('should throw AppError 404 when payment does not exist', async () => {
-    const updatePaymentService = new PaymentUpdateService(paymentRepository);
-    const updatePromise = updatePaymentService.execute({
+    const updatePromise = paymentUpdateService.execute({
       id: 'non_existent_id',
       order_id: 'order_999',
       amount: 5000,
       currency: 'BRL',
       method: 'PIX',
-      description: 'Pagamento inexistente',
-      provider: 'pagsmile',
-      provider_payment_id: 'prov_999',
+      description: 'Inexistente',
+      status: 'PENDING',
       idempotency_key: 'idem_999',
     });
 
@@ -71,6 +63,52 @@ describe('PaymentUpdateService', () => {
       message: 'Pagamento não encontrado',
       statusCode: 404,
     });
-    expect(paymentRepository.list_payment).toHaveLength(0);
+  });
+
+  it('should throw AppError 409 when idempotency_key belongs to another payment', async () => {
+    const paymentA = new Payment(
+      {
+        order_id: 'order_a',
+        amount: 10000,
+        currency: 'BRL',
+        method: 'PIX',
+        description: 'Pagamento A',
+        status: 'PENDING',
+        idempotency_key: 'shared_key',
+      },
+      'pay_a',
+    );
+
+    const paymentB = new Payment(
+      {
+        order_id: 'order_b',
+        amount: 20000,
+        currency: 'BRL',
+        method: 'PIX',
+        description: 'Pagamento B',
+        status: 'PENDING',
+        idempotency_key: 'other_key',
+      },
+      'pay_b',
+    );
+
+    await paymentRepository.create(paymentA);
+    await paymentRepository.create(paymentB);
+
+    const conflictPromise = paymentUpdateService.execute({
+      id: 'pay_b',
+      order_id: 'order_b',
+      amount: 20000,
+      currency: 'BRL',
+      method: 'PIX',
+      description: 'Tentando usar chave de pay_a',
+      status: 'PENDING',
+      idempotency_key: 'shared_key',
+    });
+
+    await expect(conflictPromise).rejects.toBeInstanceOf(AppError);
+    await expect(conflictPromise).rejects.toMatchObject({
+      statusCode: 409,
+    });
   });
 });

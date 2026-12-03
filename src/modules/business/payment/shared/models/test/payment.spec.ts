@@ -8,9 +8,8 @@ describe('Create Payment', () => {
       currency: 'USD',
       method: 'credit_card',
       description: 'Payment for order 123',
-      provider: 'stripe',
-      provider_payment_id: 'pay_123',
       idempotency_key: 'idempotent_key_123',
+      status: 'pending',
     });
     expect(payment).toBeTruthy();
   });
