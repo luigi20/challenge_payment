@@ -1,0 +1,37 @@
+import { Body, Controller, Post } from '@nestjs/common';
+import {
+  ApiBadRequestResponse,
+  ApiCreatedResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
+import { PaymentCreateDTO } from '../DTO/PaymentCreateDTO';
+import { Payment_View_Model } from '@modules/business/payment/shared/view-model/payment-view-model';
+import { PaymentCreateService } from '../service/create_payment.service';
+
+@ApiTags('Payments')
+@Controller('payments')
+export class PaymentsCreateController {
+  constructor(private readonly paymentCreateService: PaymentCreateService) {}
+
+  @Post()
+  @ApiOperation({ summary: 'Criar um pagamento' })
+  @ApiCreatedResponse({
+    description: 'Pagamento criado com sucesso.',
+  })
+  @ApiBadRequestResponse({
+    description: 'Dados do pagamento inválidos.',
+  })
+  async create(@Body() data: PaymentCreateDTO) {
+    const result = await this.paymentCreateService.execute({
+      amount: data.amount,
+      currency: data.currency,
+      description: data.description,
+      method: data.method,
+      order_id: data.order_id,
+      status: data.status,
+      idempotency_key: data.idempotency_key,
+    });
+    return Payment_View_Model.toHttp(result);
+  }
+}

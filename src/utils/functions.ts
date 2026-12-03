@@ -1,5 +1,5 @@
 import { Payment } from '@modules/business/payment/shared/models/payment';
-import { IPaymentRequest } from '@modules/business/payment/use_cases/create/service/create_payment';
+import { IPaymentRequest } from '@modules/business/payment/use_cases/create/service/create_payment.service';
 
 export function Different_Payload(
   payment: Payment,

@@ -1,4 +1,4 @@
-import { PaymentCreateService } from '../service/create_payment';
+import { PaymentCreateService } from '../service/create_payment.service';
 import { AppError } from '@utils/app_error';
 import { IPaymentGateway } from '@modules/manager/abstract_class/IPaymentGateway';
 import { InMemoryPaymentRepository } from '@modules/business/payment/shared/repositories/test/in-memory-payment-repository';
