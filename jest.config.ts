@@ -20,6 +20,7 @@ const config: Config = {
   moduleNameMapper: {
     '^@modules/(.*)$': '<rootDir>/modules/$1',
     '^infra/(.*)$': '<rootDir>/infra/$1',
+    '^@utils/(.*)$': '<rootDir>/utils/$1',
   },
 };
 
