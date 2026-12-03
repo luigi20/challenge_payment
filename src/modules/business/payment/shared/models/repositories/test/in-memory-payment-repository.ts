@@ -1,8 +1,6 @@
-import { Injectable } from '@nestjs/common';
 import { Payment } from '../../payment';
 import { IPaymentRepository } from '../abstract_class/iPayment-repository';
 
-@Injectable()
 export class InMemoryPaymentRepository implements IPaymentRepository {
   async find_all(): Promise<Payment[]> {
     return this.list_payment;
