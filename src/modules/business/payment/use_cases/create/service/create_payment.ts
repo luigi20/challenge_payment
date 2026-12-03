@@ -1,5 +1,5 @@
 import { Payment } from '@modules/business/payment/shared/models/payment';
-import { IPaymentRepository } from '@modules/business/payment/shared/models/repositories/abstract_class/iPayment-repository';
+import { IPaymentRepository } from '@modules/business/payment/shared/repositories/abstract_class/iPayment-repository';
 import { IPaymentGateway } from '@modules/manager/abstract_class/IPaymentGateway';
 import { Injectable } from '@nestjs/common';
 import { AppError } from '@utils/app_error';

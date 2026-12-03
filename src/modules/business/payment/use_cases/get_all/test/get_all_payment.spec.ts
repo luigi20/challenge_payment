@@ -1,4 +1,4 @@
-import { InMemoryPaymentRepository } from '@modules/business/payment/shared/models/repositories/test/in-memory-payment-repository';
+import { InMemoryPaymentRepository } from '@modules/business/payment/shared/repositories/test/in-memory-payment-repository';
 import { PaymentGetAllService } from '../service/get_all_payment';
 import { Payment } from '@modules/business/payment/shared/models/payment';
 

@@ -1,6 +1,6 @@
-import { InMemoryPaymentRepository } from '@modules/business/payment/shared/models/repositories/test/in-memory-payment-repository';
 import { PaymentGetOneService } from '../service/get_one_payment';
 import { Payment } from '@modules/business/payment/shared/models/payment';
+import { InMemoryPaymentRepository } from '@modules/business/payment/shared/repositories/test/in-memory-payment-repository';
 import { AppError } from '@utils/app_error';
 
 describe('PaymentGetOneService', () => {

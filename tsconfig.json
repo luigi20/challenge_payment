@@ -25,7 +25,8 @@
     "paths": {
       "@shared/*": ["shared/*"],
       "@modules/*": ["modules/*"],
-      "@utils/*": ["utils/*"]
+      "@utils/*": ["utils/*"],
+      "@infra/*": ["infra/*"]
     }
   },
   "include": [

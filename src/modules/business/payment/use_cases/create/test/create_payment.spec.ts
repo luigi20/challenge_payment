@@ -1,7 +1,7 @@
-import { InMemoryPaymentRepository } from '@modules/business/payment/shared/models/repositories/test/in-memory-payment-repository';
 import { PaymentCreateService } from '../service/create_payment';
 import { AppError } from '@utils/app_error';
 import { IPaymentGateway } from '@modules/manager/abstract_class/IPaymentGateway';
+import { InMemoryPaymentRepository } from '@modules/business/payment/shared/repositories/test/in-memory-payment-repository';
 
 describe('PaymentCreateService', () => {
   let paymentRepository: InMemoryPaymentRepository;
