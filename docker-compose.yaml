@@ -1,0 +1,77 @@
+services:
+  postgres:
+    image: postgres:13-trixie
+    container_name: postgres_challenge_payment
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 4l9u2i7s
+      POSTGRES_DB: everest
+    ports:
+      - '5433:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d everest']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - app-network
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: pgadmin_challenge_payment
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+    ports:
+      - '8080:80'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - app-network
+    volumes:
+      - pgadmindata:/var/lib/pgadmin
+
+  migrate:
+    build: .
+    container_name: nest_migrate_challenge_payment
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: sh -c "yarn prisma migrate deploy && npx prisma generate"
+    networks:
+      - app-network
+
+  api:
+    build: .
+    container_name: nest_api_challenge_payment
+    env_file:
+      - .env
+    ports:
+      - '3333:3333'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - .:/app
+    command: sh -c "yarn prisma db seed && yarn start:dev"
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  pgdata:
+  redisdata:
+  rabbitmqdata:
+  pgadmindata:
