@@ -26,7 +26,6 @@ describe('Test in route signup', () => {
       signUpService.execute({
         email: 'luisfoco@gmail.com',
         password: '1',
-        document: '123456',
         name: 'Luis',
       }),
     ).rejects.toThrow(new AppError('Credenciais inválidas'));
@@ -36,7 +35,6 @@ describe('Test in route signup', () => {
     const result = await signUpService.execute({
       email: 'luisfoco@gmail.com',
       password: '123456',
-      document: '12345678901',
       name: 'Luis',
     });
     expect(userRepository.list_users).toHaveLength(1);

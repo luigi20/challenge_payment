@@ -1,5 +1,6 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Controller, Get, Param, UseGuards } from '@nestjs/common';
 import {
+  ApiBearerAuth,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
@@ -8,9 +9,12 @@ import {
 } from '@nestjs/swagger';
 import { PaymentGetOneService } from '../service/get_one_payment';
 import { Payment_View_Model } from '@modules/business/payment/shared/view-model/payment-view-model';
+import { JwtAuthGuard } from '@modules/auth/guards/jwt_auth_guard';
 
 @ApiTags('Payments')
 @Controller('payments')
+@ApiBearerAuth('access-token')
+@UseGuards(JwtAuthGuard)
 export class PaymentsGetOneController {
   constructor(private readonly paymentGetOneService: PaymentGetOneService) {}
 

@@ -1,6 +1,7 @@
-import { Body, Controller, Post, Headers } from '@nestjs/common';
+import { Body, Controller, Post, Headers, UseGuards } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
+  ApiBearerAuth,
   ApiCreatedResponse,
   ApiOperation,
   ApiTags,
@@ -8,8 +9,11 @@ import {
 import { PaymentCreateDTO } from '../DTO/PaymentCreateDTO';
 import { Payment_View_Model } from '@modules/business/payment/shared/view-model/payment-view-model';
 import { PaymentCreateService } from '../service/create_payment.service';
+import { JwtAuthGuard } from '@modules/auth/guards/jwt_auth_guard';
 
 @ApiTags('Payments')
+@ApiBearerAuth('access-token')
+@UseGuards(JwtAuthGuard)
 @Controller('payments')
 export class PaymentsCreateController {
   constructor(private readonly paymentCreateService: PaymentCreateService) {}

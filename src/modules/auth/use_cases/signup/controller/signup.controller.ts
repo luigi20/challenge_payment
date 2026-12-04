@@ -5,7 +5,7 @@ import { SignUpService } from '../service/signup.service';
 
 @ApiTags('Auth')
 @Controller('auth')
-export class SignupController {
+export class SignUpController {
   constructor(private readonly signupService: SignUpService) {}
 
   @Post('signup')

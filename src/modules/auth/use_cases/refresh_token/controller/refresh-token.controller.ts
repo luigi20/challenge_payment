@@ -7,14 +7,11 @@ import {
 } from '@nestjs/swagger';
 import { RefreshTokenDTO } from '../dto/refresh-tokenDTO';
 import { RefreshTokenService } from '../service/refresh-token.service';
-import { TokenTypeRequired } from '@modules/auth/decorators/token-type.decorator';
-import { TokenType } from '@modules/utils/enum';
-import { AuthGuardRefresh } from '@modules/auth/guards/auth_guard_refresh';
+import { JwtAuthGuard } from '@modules/auth/guards/jwt_auth_guard';
 
 @ApiTags('Auth')
 @ApiBearerAuth('access-token')
-@UseGuards(AuthGuardRefresh)
-@TokenTypeRequired(TokenType.REFRESH)
+@UseGuards(JwtAuthGuard)
 @Controller('auth')
 export class RefreshTokenController {
   constructor(private readonly refresh_token_service: RefreshTokenService) {}
