@@ -1,132 +1,149 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Challenge Payment API
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API desenvolvida para um sistema de pedidos e processamento de pagamentos, construída com **Node.js 24**, **NestJS**, **Prisma ORM** e **PostgreSQL**, seguindo princípios de **TDD**, **DDD** e **SOLID**, com suporte para execução em ambiente **Serverless** e orquestração local via **Docker Compose**.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+> **Deploy / Hospedagem:** Este projeto não possui instância hospedada publicamente; a execução é destinada ao ambiente local via Docker.
 
-## Description
+---
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Sumário
 
-## Project setup
+- [Descrição e Objetivo](#descrição-e-objetivo)
+- [Tecnologias e Arquitetura](#tecnologias-e-arquitetura)
+- [Variáveis de Ambiente (`.env.example`)](#variáveis-de-ambiente-envexample)
+- [Instalação e Execução Local](#instalação-e-execução-local)
+- [Documentação Interativa (Swagger UI)](#documentação-interativa-swagger-ui)
+- [Integração e Fluxo de Pagamentos](#integração-e-fluxo-de-pagamentos)
+- [Testes (Unitários e E2E)](#testes-unitários-e-e2e)
+- [Uso de Inteligência Artificial](#uso-de-inteligência-artificial)
+- [Boas Práticas de Repositório e Git](#boas-práticas-de-repositório-e-git)
 
-```bash
-$ yarn install
+---
+
+## Descrição e Objetivo
+
+O **Challenge Payment API** tem como objetivo gerenciar pedidos e processar pagamentos de forma confiável, desacoplada e testável. A solução organiza as regras de negócio de pedidos e cobranças em camadas bem definidas, facilitando a manutenção, a evolução do domínio e a adaptação a provedores externos de pagamento.
+
+---
+
+## Tecnologias e Arquitetura
+
+### Principais Tecnologias
+
+- **Runtime:** Node.js 24
+- **Framework:** NestJS
+- **ORM:** Prisma
+- **Banco de Dados:** PostgreSQL
+- **Gateway / API de Pagamento:** Juntos Se Faz
+- **Infraestrutura / Containers:** Docker & Docker Compose
+- **Execução:** Configurado para rodar em ambiente Serverless (além da execução local em container)
+- **Qualidade e Testes:** Testes unitários e testes E2E (end-to-end)
+
+### Arquitetura e Princípios Adotados
+
+- **DDD (Domain-Driven Design):** Separação clara entre entidades, regras de domínio de pedidos/pagamentos, casos de uso e infraestrutura.
+- **SOLID:** Classes e módulos com responsabilidade única, baixo acoplamento e inversão de dependências (especialmente na integração com gateways externos e repositórios).
+- **TDD (Test-Driven Development):** Desenvolvimento orientado a testes para garantir previsibilidade das regras de negócio e regressões controladas.
+- **Serverless:** Estrutura preparada para funções/execução serverless sem dependência de estado em memória.
+
+---
+
+## Variáveis de Ambiente (`.env.example`)
+
+Crie um arquivo `.env` na raiz do projeto a partir do modelo abaixo (nunca versione segredos ou chaves reais no repositório):
+
+```env
+DATABASE_URL=
+FRONTEND_LOCAL=
+JUNTOS_SE_FAZ_API_TOKEN_PAYMENT=
+JUNTOS_SE_FAZ_API_URL_PAYMENT=
+NODE_ENV=
+JWT_PRIVATE_KEY=
+JWT_PUBLIC_KEY=
 ```
 
-## Compile and run the project
+### Descrição das Variáveis
 
-```bash
-# development
-$ yarn run start
+- `DATABASE_URL`: variável de ambiente contendo a string de conexão com o banco de dados PostgreSQL. Configure o valor no arquivo `.env`.
+- `FRONTEND_LOCAL`: URL do frontend local autorizado/configurado para integração ou redirecionamentos (ex.: `http://localhost:3000`).
+- `JUNTOS_SE_FAZ_API_TOKEN_PAYMENT`: Token de autenticação da API de pagamento **Juntos Se Faz**.
+- `JUNTOS_SE_FAZ_API_URL_PAYMENT`: URL base da API de pagamento **Juntos Se Faz**.
+- `NODE_ENV`: Ambiente de execução da aplicação (ex.: `development`, `test`, `production`).
+- `JWT_PRIVATE_KEY`: Chave privada utilizada para assinatura de tokens JWT.
+- `JWT_PUBLIC_KEY`: Chave pública utilizada para validação de tokens JWT.
 
-# watch mode
-$ yarn run start:dev
+---
 
-# production mode
-$ yarn run start:prod
-```
+## Instalação e Execução Local
 
-## Run tests
+1. **Clone o repositório:**
 
-```bash
-# unit tests
-$ yarn run test
+   ```bash
+   git clone <url-do-repositorio>
+   cd challenge-payment-api
+   ```
 
-# e2e tests
-$ yarn run test:e2e
+2. **Configure as variáveis de ambiente:**
+   Copie o exemplo para `.env` e preencha os valores necessários conforme o ambiente local:
 
-# test coverage
-$ yarn run test:cov
-```
+   ```bash
+   cp .env.example .env
+   ```
 
-## Deployment
+3. **Suba a aplicação e o banco de dados com Docker Compose:**
+   ```bash
+   docker compose up -d --build
+   ```
+   _(Caso o Prisma não execute as migrations automaticamente na inicialização do container, rode-as conforme o script configurado no projeto, por exemplo via `npx prisma migrate deploy` dentro do serviço da API)._
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+---
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+## Documentação Interativa (Swagger UI)
 
-```bash
-$ yarn install -g @nestjs/mau
-$ mau deploy
-```
+Com a aplicação em execução localmente, acesse o Swagger UI em:
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+- **Swagger UI:** `http://localhost:3333/docs`
 
-## Observability
+Por meio dele, é possível inspecionar os endpoints disponíveis, visualizar schemas de requisição/resposta, autenticar (quando aplicável) e disparar chamadas de teste diretamente pelo navegador.
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+---
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+## Integração e Fluxo de Pagamentos
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+A API integra-se com o provedor **Juntos Se Faz** (`JUNTOS_SE_FAZ_API_URL_PAYMENT` e `JUNTOS_SE_FAZ_API_TOKEN_PAYMENT`) para processar cobranças associadas aos pedidos do sistema.
 
-To add it to this project, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+### Fluxo Geral
 
-```bash
-$ npx @nestjs/observe link
-```
+1. **Criação / Seleção do Pedido:** O cliente ou serviço consumidor cria/consulta um pedido no sistema de pedidos (persistido no PostgreSQL via Prisma).
+2. **Iniciação do Pagamento:** A aplicação valida o pedido e aciona o caso de uso de pagamento, enviando os dados necessários à API da **Juntos Se Faz**.
+3. **Resposta e Atualização de Estado:** Com base no retorno do provedor de pagamento, o status do pedido e do pagamento é atualizado de forma consistente no banco de dados.
+4. **Consulta / Acompanhamento:** O estado atualizado pode ser consultado via endpoints da API (documentados no Swagger).
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+---
 
-Or do it by hand:
+## Testes (Unitários e E2E)
 
-```bash
-$ yarn install @nestjs/observe
-```
+O projeto conta com suítes de **testes unitários** e **testes E2E**, apoiadas por práticas de **TDD**.
 
-Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
+- **Testes unitários:** Validam entidades, regras de domínio, casos de uso e políticas isoladamente.
+- **Testes E2E:** Validam o fluxo HTTP da aplicação, integração com camadas/módulos e persistência/contratos.
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+Execute os comandos de teste definidos no `package.json` do projeto (por exemplo, via `npm test` para unitários e `npm run test:e2e` para E2E, garantindo um ambiente de teste configurado com `NODE_ENV=test` e banco adequado).
 
-## Resources
+---
 
-Check out a few resources that may come in handy when working with NestJS:
+## Uso de Inteligência Artificial
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+O uso de inteligência artificial foi empregado como ferramenta de apoio durante o desenvolvimento deste projeto, sem substituir a responsabilidade técnica ou o entendimento da arquitetura.
 
-## Support
+- **Ferramentas utilizadas e etapas:** Assistentes de IA utilizados como apoio nas etapas de exploração/estruturação inicial, discussão de modelagem/testes e refinamento de documentação.
+- **Funcionalidades ou trechos com auxílio de IA:** Apoio na elaboração de rascunhos de casos de teste, sugestões de refatoração alinhadas a SOLID/DDD e formatação de documentação (como este `README.md`).
+- **Revisão, validação e testes:** Todo código gerado ou sugerido foi revisado manualmente, ajustado às regras do domínio e validado por meio da execução de testes unitários, testes E2E e verificação do comportamento local com Docker.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+---
 
-## Stay in touch
+## Boas Práticas de Repositório e Git
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+- Commits incrementais, pequenos e coerentes ao longo da evolução do projeto (evitando entrega em um único commit).
+- Uso de mensagens claras seguindo **Conventional Commits** (ex.: `feat: ...`, `fix: ...`, `test: ...`, `docs: ...`).
+- `.gitignore` configurado para ignorar dependências, artefatos de build e arquivos sensíveis (como `.env`, chaves e credenciais).
