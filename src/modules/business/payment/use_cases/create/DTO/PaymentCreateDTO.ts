@@ -65,14 +65,4 @@ export class PaymentCreateDTO {
   @IsNotEmpty()
   @MaxLength(50)
   status?: string;
-
-  @ApiProperty({
-    description: 'Chave única para garantir a idempotência da requisição.',
-    example: 'pedido-123-pagamento-1',
-    maxLength: 255,
-  })
-  @IsString()
-  @IsNotEmpty()
-  @MaxLength(255)
-  idempotency_key: string;
 }

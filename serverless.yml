@@ -28,7 +28,7 @@ package:
 
 functions:
   api:
-    handler: dist/src/main.handler
+    handler: dist/main.handler
     timeout: 30
     events:
       - httpApi:

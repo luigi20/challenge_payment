@@ -7,9 +7,4 @@ RUN yarn install --frozen-lockfile
 
 COPY . .
 
-RUN npx prisma generate --schema=./src/infra/database/prisma/schema.prisma
-RUN yarn build
-
 EXPOSE 3333
-
-CMD ["yarn", "serverless", "offline", "--host", "0.0.0.0", "--httpPort", "3333"]

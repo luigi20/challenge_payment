@@ -61,6 +61,7 @@ services:
     restart: unless-stopped
     env_file:
       - .env
+    command: sh -c "rm -rf /app/dist/* && npx nest build -p tsconfig.build.json && yarn serverless offline --host 0.0.0.0 --httpPort 3333"
     ports:
       - '3333:3333'
     depends_on:
@@ -71,7 +72,6 @@ services:
     volumes:
       - .:/app
       - /app/node_modules
-      - /app/dist
     networks:
       - app-network
 
@@ -81,6 +81,4 @@ networks:
 
 volumes:
   pgdata:
-  redisdata:
-  rabbitmqdata:
   pgadmindata:

@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, Headers } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiCreatedResponse,
@@ -22,7 +22,10 @@ export class PaymentsCreateController {
   @ApiBadRequestResponse({
     description: 'Dados do pagamento inválidos.',
   })
-  async create(@Body() data: PaymentCreateDTO) {
+  async create(
+    @Body() data: PaymentCreateDTO,
+    @Headers('idempotency-key') idempotencyKey: string,
+  ) {
     const result = await this.paymentCreateService.execute({
       amount: data.amount,
       currency: data.currency,
@@ -30,7 +33,7 @@ export class PaymentsCreateController {
       method: data.method,
       order_id: data.order_id,
       status: data.status,
-      idempotency_key: data.idempotency_key,
+      idempotency_key: idempotencyKey,
     });
     return Payment_View_Model.toHttp(result);
   }
