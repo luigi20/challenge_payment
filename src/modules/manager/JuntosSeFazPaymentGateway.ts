@@ -9,8 +9,8 @@ import { MapStatus } from '@utils/functions';
 
 @Injectable()
 export class JuntosSeFazGateway implements IPaymentGateway {
-  private readonly baseUrl = process.env.JUNTOS_SE_FAZ_BASE_URL;
-  private readonly apiKey = process.env.JUNTOS_SE_FAZ_API_KEY;
+  private readonly baseUrl = process.env.JUNTOS_SE_FAZ_API_URL_PAYMENT;
+  private readonly apiKey = process.env.JUNTOS_SE_FAZ_API_TOKEN_PAYMENT;
   private readonly timeoutMs = Number(8000);
 
   public async createCharge({

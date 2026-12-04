@@ -20,6 +20,7 @@ export class UserMapper {
         email: raw.email,
         name: raw.name,
         status: raw.status,
+        password_hash: raw.password_hash,
         last_login_at: raw.last_login_at,
         created_at: raw.created_at,
         updated_at: raw.updated_at,

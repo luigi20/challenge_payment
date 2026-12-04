@@ -9,6 +9,7 @@ import { JuntosSeFazGateway } from '@modules/manager/JuntosSeFazPaymentGateway';
 import { PaymentCreateService } from './create/service/create_payment.service';
 import { PaymentGetAllService } from './get_all/service/get_all_payment';
 import { PaymentGetOneService } from './get_one/service/get_one_payment';
+import { JwtService } from '@nestjs/jwt';
 
 @Module({
   controllers: [
@@ -20,6 +21,7 @@ import { PaymentGetOneService } from './get_one/service/get_one_payment';
     PaymentCreateService,
     PaymentGetOneService,
     PaymentGetAllService,
+    JwtService,
     {
       provide: IPaymentRepository,
       useClass: PaymentRepository,

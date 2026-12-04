@@ -1,5 +1,5 @@
 import { Password_Reset_Tokens } from '@modules/auth/password_reset_tokens/shared/models/password-reset-tokens';
-import { PasswordResetToken as PrismaPasswordResetTokens } from '@prisma/client';
+import { PasswordResetToken as PrismaPasswordResetTokens } from '../generated/prisma/client';
 export class PasswordResetTokensMapper {
   static toPrisma(password_reset_tokens: Password_Reset_Tokens) {
     return {

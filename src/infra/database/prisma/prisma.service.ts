@@ -1,6 +1,7 @@
 import {
   Injectable,
   OnModuleInit,
+  OnModuleDestroy,
   OnApplicationShutdown,
 } from '@nestjs/common';
 import { PrismaClient } from '@infra/database/prisma/generated/prisma/client';
@@ -8,15 +9,21 @@ import { Pool } from 'pg';
 import { PrismaPg } from '@prisma/adapter-pg';
 
 @Injectable()
-export class PrismaService implements OnModuleInit, OnApplicationShutdown {
+export class PrismaService
+  implements OnModuleInit, OnModuleDestroy, OnApplicationShutdown
+{
   [x: string]: any;
-  private prisma: PrismaClient;
+  private readonly pool: Pool;
+  private readonly prisma: PrismaClient;
 
   constructor() {
-    const pool = new Pool({
-      connectionString: process.env.DATABASE_URL,
-    });
-    const adapter = new PrismaPg(pool);
+    const connectionString = process.env.DATABASE_URL;
+    if (!connectionString) {
+      throw new Error('DATABASE_URL não está definida no ambiente.');
+    }
+
+    this.pool = new Pool({ connectionString });
+    const adapter = new PrismaPg(this.pool);
     this.prisma = new PrismaClient({ adapter });
   }
 
@@ -26,6 +33,7 @@ export class PrismaService implements OnModuleInit, OnApplicationShutdown {
 
   async onModuleDestroy() {
     await this.prisma.$disconnect();
+    await this.pool.end();
   }
 
   async onApplicationShutdown() {

@@ -1,5 +1,5 @@
 import { Refresh_Tokens } from '@modules/auth/refresh_token/shared/models/refresh-tokens';
-import { RefreshToken as PrismaRefreshTokens } from '@prisma/client';
+import { RefreshToken as PrismaRefreshTokens } from '../generated/prisma/client';
 export class RefreshTokensMapper {
   static toPrisma(refresh_token: Refresh_Tokens) {
     return {

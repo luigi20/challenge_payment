@@ -28,7 +28,11 @@ export class JwtAuthGuard implements CanActivate {
       throw new UnauthorizedException('Formato de token inválido');
     try {
       // Valida e decodifica o token gerado no login
-      const payload = this.jwtService.verify<IJwtPayload>(token);
+      const publicKey = process.env.JWT_PUBLIC_KEY?.replace(/\\n/g, '\n');
+      const payload = this.jwtService.verify<IJwtPayload>(token, {
+        publicKey,
+        algorithms: ['RS256'],
+      });
       if (payload.type !== 'access')
         throw new UnauthorizedException('Token inválido');
       // Anexa o ID do usuário na requisição para uso nos controllers/services

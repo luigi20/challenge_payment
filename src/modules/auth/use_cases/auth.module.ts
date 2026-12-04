@@ -14,15 +14,24 @@ import { RefreshTokenService } from './refresh_token/service/refresh-token.servi
 import { SignUpController } from './signup/controller/signup.controller';
 import { UserRepository } from '../user/shared/repositories/user-repository';
 import { IUserRepository } from '../user/shared/repositories/abstract_class/IUser-repository';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 
 @Module({
   imports: [
-    JwtModule.register({
-      privateKey: process.env.JWT_PRIVATE_KEY.replace(/\\n/g, '\n'),
-      publicKey: process.env.JWT_PUBLIC_KEY.replace(/\\n/g, '\n'),
-      signOptions: {
-        algorithm: 'RS256',
-        expiresIn: '1d',
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => {
+        const privateKey = configService.get<string>('JWT_PRIVATE_KEY');
+        const publicKey = configService.get<string>('JWT_PUBLIC_KEY');
+
+        return {
+          privateKey: privateKey ? privateKey.replace(/\\n/g, '\n') : undefined,
+          publicKey: publicKey ? publicKey.replace(/\\n/g, '\n') : undefined,
+          signOptions: {
+            algorithm: 'RS256',
+          },
+        };
       },
     }),
   ],

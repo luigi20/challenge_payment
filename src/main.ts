@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ExpressAdapter } from '@nestjs/platform-express';
@@ -43,11 +44,6 @@ async function bootstrapServer() {
           'access-token',
         )
         .addTag('Auth', 'Autenticação e gerenciamento de acesso')
-        .addTag('MFA', 'Autenticação multifator')
-        .addTag('Profile', 'Gerenciamento de perfil')
-        .addTag('Entity', 'Gerenciamento de entidades')
-        .addTag('Entity Membership', 'Gerenciamento de membros das entidades')
-        .addTag('Entity Customer', 'Gerenciamento de clientes das entidades')
         .addTag('Payments', 'Gerenciamento de pagamentos')
         .build();
       const document = SwaggerModule.createDocument(app, config);
