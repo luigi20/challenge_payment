@@ -1,5 +1,6 @@
 import { PaymentGetOneService } from '../service/get_one_payment';
 import { Payment } from '@modules/business/payment/shared/models/payment';
+import { makePayment } from '@modules/business/payment/shared/models/test/payment-factory';
 import { InMemoryPaymentRepository } from '@modules/business/payment/shared/repositories/test/in-memory-payment-repository';
 import { AppError } from '@utils/app_error';
 
@@ -13,19 +14,16 @@ describe('PaymentGetOneService', () => {
   });
 
   it('should return the payment when found by id', async () => {
-    const payment = new Payment(
-      {
+    const payment = makePayment({
+      id: 'pay_001',
+      props: {
         order_id: 'order_123',
-        amount: 14990,
-        currency: 'BRL',
-        method: 'PIX',
         description: 'Assinatura Plano Pro',
         status: 'pending',
         idempotency_key: 'idem_123',
         payment_gateway_id: 'jsf_charge_001',
       },
-      'pay_001',
-    );
+    });
     await paymentRepository.create(payment);
     const result = await sut.execute({ id: 'pay_001' });
     expect(result).toBeDefined();

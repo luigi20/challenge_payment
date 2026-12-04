@@ -10,8 +10,8 @@ export function makePayment({ id, props }: FactoryParams = {}) {
     {
       order_id: 'order_123',
       amount: 100,
-      currency: 'USD',
-      method: 'credit_card',
+      currency: 'BRL',
+      method: 'PIX',
       description: 'Payment for order 123',
       idempotency_key: 'idempotent_key_123',
       status: 'pending',
