@@ -28,3 +28,43 @@ model Payment {
   @@index([status], name: "idx_payment_status")
   @@map("payment")
 }
+
+model User {
+  id                  String               @id @db.Uuid()
+  email               String               @unique @db.VarChar(255)
+  status              String               @db.VarChar()
+  last_login_at       DateTime?
+  created_at          DateTime
+  updated_at          DateTime
+  name                String               @db.VarChar(150)
+  password_hash       String               @db.VarChar(255)
+  passwordResetTokens PasswordResetToken[]
+  refreshTokens       RefreshToken[]
+}
+
+model PasswordResetToken {
+  id         String   @id @db.Uuid
+  user_id    String   @db.Uuid
+  token_hash String   @db.VarChar(255)
+  expires_at DateTime
+  used_at    Boolean
+  created_at DateTime
+  updated_at DateTime
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+}
+
+model RefreshToken {
+  id         String   @id @db.Uuid
+  user_id    String   @db.Uuid
+  token_hash String   @db.VarChar(255)
+  revoked_at Boolean
+  expires_at DateTime
+  created_at DateTime
+  updated_at DateTime
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([expires_at])
+}
