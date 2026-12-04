@@ -1,0 +1,22 @@
+import { User, User_Props } from '../user';
+
+type Override = Partial<User_Props>;
+type FactoryParams = {
+  id?: string;
+  props?: Override;
+};
+
+export function makeUser({ id, props }: FactoryParams = {}) {
+  return new User(
+    {
+      email: 'pedro@hotmail.com',
+      status: 'ativo',
+      name: 'Pedro',
+      created_at: new Date(),
+      updated_at: new Date(),
+      last_login_at: new Date(),
+      ...props,
+    },
+    id,
+  );
+}
