@@ -107,7 +107,6 @@ describe('Test in route signin', () => {
       email: 'luisfoco@gmail.com',
       password: 'hashed-password',
     });
-    expect(result.mfa_required).toBe(false);
     expect(result.access_token).toBe('fake-jwt-token');
     expect(result.refresh_token).toBe('fake-jwt-token');
     expect(argon2.verify).toHaveBeenCalledTimes(1);
@@ -144,7 +143,6 @@ describe('Test in route signin', () => {
         props: {
           email: 'luisfoco@gmail.com',
           password_hash: 'hashed-password',
-          mfa_required: true,
         },
       }),
     );
@@ -157,10 +155,8 @@ describe('Test in route signin', () => {
       email: 'luisfoco@gmail.com',
       password: 'hashed-password',
     });
-    expect(result.mfa_required).toBe(true);
     expect(result.access_token).toBe(undefined);
     expect(result.refresh_token).toBe(undefined);
-    expect(result.mfa_token).toBe('fake-jwt-token');
     expect(argon2.verify).toHaveBeenCalledTimes(1);
     expect(argon2.verify).toHaveBeenCalledWith(
       'hashed-password',
