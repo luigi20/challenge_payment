@@ -27,7 +27,6 @@ export class SignupController {
       email: data.email,
       password: data.password,
       name: data.name,
-      document: data.document,
     });
     return result;
   }

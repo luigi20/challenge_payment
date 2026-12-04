@@ -1,167 +1,173 @@
-import { SignInService } from '../service/signin.service';
-import { InMemoryUserRepository } from '@modules/auth/user/shared/repositories/test/in-memory-user-repository';
-import { makeUser } from '@modules/auth/user/shared/models/test/user-factory';
-import * as argon2 from 'argon2';
 import { InMemoryRefreshTokensRepository } from '@modules/auth/refresh_token/shared/repositories/test/in-memory-refresh-tokens-repository';
+import { InMemoryUserRepository } from '@modules/auth/user/shared/repositories/test/in-memory-user-repository';
+import { JwtService } from '@nestjs/jwt';
 import { AppError } from '@utils/app_error';
+import * as argon2 from 'argon2';
+import { SignInService } from '../service/signin.service';
+import { makeUser } from '@modules/auth/user/shared/models/test/user-factory';
 
-jest.mock('argon2');
-describe('Test in route signin', () => {
-  let user_repository: InMemoryUserRepository;
-  let refresh_token_repository: InMemoryRefreshTokensRepository;
-  const jwt_service = {
-    sign: jest.fn().mockReturnValue('fake-jwt-token'),
-  };
+jest.mock('argon2', () => ({
+  verify: jest.fn(),
+}));
+
+describe('SignInService (Unit)', () => {
+  let sut: SignInService;
+  let userRepository: InMemoryUserRepository;
+  let refreshTokensRepository: InMemoryRefreshTokensRepository;
+  let jwtService: jest.Mocked<Pick<JwtService, 'sign'>>;
+  const mockedArgon2Verify = argon2.verify as jest.Mock;
+
   beforeEach(() => {
     jest.clearAllMocks();
-    // Populando os repositórios com dados iniciais
-    user_repository = new InMemoryUserRepository();
-    refresh_token_repository = new InMemoryRefreshTokensRepository();
-  });
 
-  it('should not signin, because email not exists', async () => {
-    const find_by_email_spy = jest.spyOn(user_repository, 'find_by_email');
-    const signInService = new SignInService(
-      user_repository,
-      jwt_service as any,
-      refresh_token_repository,
+    userRepository = new InMemoryUserRepository();
+    refreshTokensRepository = new InMemoryRefreshTokensRepository();
+
+    jwtService = {
+      sign: jest.fn(),
+    };
+
+    sut = new SignInService(
+      userRepository,
+      jwtService as unknown as JwtService,
+      refreshTokensRepository,
     );
-    expect(
-      signInService.execute({
-        email: 'luisfoco@gmail.com',
-        password: '1',
-      }),
-    ).rejects.toThrow(new AppError('Credenciais inválidas'));
-    expect(find_by_email_spy).toHaveBeenCalledWith('luisfoco@gmail.com');
-    expect(argon2.verify).not.toHaveBeenCalled();
-    expect(jwt_service.sign).not.toHaveBeenCalled();
   });
 
-  it('should not signin, because status is not active', async () => {
-    user_repository.list_users.push(
+  it('deve autenticar usuário ativo, normalizar e-mail e persistir refresh_token', async () => {
+    userRepository.list_users.push(
       makeUser({
+        id: 'user-1',
         props: {
-          email: 'luisfoco@gmail.com',
-          status: 'inativo',
-        },
-      }),
-    );
-    const signInService = new SignInService(
-      user_repository,
-      jwt_service as any,
-      refresh_token_repository,
-    );
-    expect(
-      signInService.execute({
-        email: 'luisfoco@gmail.com',
-        password: '1',
-      }),
-    ).rejects.toThrow(new AppError('Credenciais inválidas'));
-    expect(argon2.verify).not.toHaveBeenCalled();
-    expect(jwt_service.sign).not.toHaveBeenCalled();
-  });
-
-  it('should not signin, because password is invalid', async () => {
-    const verifySpy = jest.mocked(argon2.verify);
-    verifySpy.mockResolvedValue(false);
-    user_repository.list_users.push(
-      makeUser({
-        props: {
-          email: 'luisfoco@gmail.com',
+          email: 'luiz@example.com',
+          name: 'Luiz',
           password_hash: 'hashed-password',
+          status: 'ATIVO',
         },
       }),
     );
-    const signInService = new SignInService(
-      user_repository,
-      jwt_service as any,
-      refresh_token_repository,
-    );
-    await expect(
-      signInService.execute({
-        email: 'luisfoco@gmail.com',
-        password: '1',
-      }),
-    ).rejects.toThrow(new AppError('Credenciais inválidas'));
-    expect(verifySpy).toHaveBeenCalledTimes(1);
-    expect(verifySpy).toHaveBeenCalledWith('hashed-password', '1');
-    expect(jwt_service.sign).not.toHaveBeenCalled();
-  });
 
-  it('should signin and mfa is false', async () => {
-    (argon2.verify as jest.Mock).mockResolvedValue(true);
-    user_repository.list_users.push(
-      makeUser({
-        props: {
-          email: 'luisfoco@gmail.com',
-          password_hash: 'hashed-password',
-        },
-      }),
-    );
-    const signInService = new SignInService(
-      user_repository,
-      jwt_service as any,
-      refresh_token_repository,
-    );
-    const result = await signInService.execute({
-      email: 'luisfoco@gmail.com',
-      password: 'hashed-password',
+    mockedArgon2Verify.mockResolvedValue(true);
+    jwtService.sign
+      .mockReturnValueOnce('access-token-jwt')
+      .mockReturnValueOnce('refresh-token-jwt');
+
+    const beforeSignIn = Date.now();
+    const result = await sut.execute({
+      email: '  LUIZ@EXAMPLE.COM  ',
+      password: 'SecretPassword123!',
     });
-    expect(result.access_token).toBe('fake-jwt-token');
-    expect(result.refresh_token).toBe('fake-jwt-token');
-    expect(argon2.verify).toHaveBeenCalledTimes(1);
-    expect(argon2.verify).toHaveBeenCalledWith(
+    const afterSignIn = Date.now();
+
+    expect(mockedArgon2Verify).toHaveBeenCalledWith(
       'hashed-password',
-      'hashed-password',
+      'SecretPassword123!',
     );
-    expect(jwt_service.sign).toHaveBeenCalledTimes(2);
-    expect(jwt_service.sign).toHaveBeenNthCalledWith(
+
+    expect(jwtService.sign).toHaveBeenNthCalledWith(
       1,
-      expect.objectContaining({
-        sub: expect.any(String),
+      {
+        sub: 'user-1',
+        email: 'luiz@example.com',
+        name: 'Luiz',
         type: 'access',
-        mfa_pending: false,
         iss: 'saas-auth',
-      }),
+      },
       { expiresIn: '15m' },
     );
-    expect(jwt_service.sign).toHaveBeenNthCalledWith(
+
+    expect(jwtService.sign).toHaveBeenNthCalledWith(
       2,
-      expect.objectContaining({
-        sub: expect.any(String),
+      {
+        sub: 'user-1',
+        email: 'luiz@example.com',
+        name: 'Luiz',
         type: 'refresh',
         iss: 'saas-auth',
-      }),
+      },
       { expiresIn: '7d' },
     );
+
+    expect(refreshTokensRepository.list_refresh_tokens).toHaveLength(1);
+    const savedToken = refreshTokensRepository.list_refresh_tokens[0];
+    expect(savedToken.user_id).toBe('user-1');
+    expect(savedToken.token_hash).toBeTruthy();
+    expect(savedToken.token_hash).not.toBe('refresh-token-jwt');
+    expect(savedToken.revoked_at).toBe(false);
+
+    const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
+    expect(savedToken.expires_at.getTime()).toBeGreaterThanOrEqual(
+      beforeSignIn + sevenDaysMs,
+    );
+    expect(savedToken.expires_at.getTime()).toBeLessThanOrEqual(
+      afterSignIn + sevenDaysMs,
+    );
+
+    expect(result).toEqual({
+      access_token: 'access-token-jwt',
+      refresh_token: 'refresh-token-jwt',
+    });
   });
 
-  it('should signin and mfa is true', async () => {
-    (argon2.verify as jest.Mock).mockResolvedValue(true);
-    user_repository.list_users.push(
+  it('deve lançar AppError 401 se o usuário não for encontrado', async () => {
+    await expect(
+      sut.execute({
+        email: 'naoexiste@example.com',
+        password: 'AnyPassword123!',
+      }),
+    ).rejects.toEqual(new AppError('Credenciais inválidas', 401));
+
+    expect(mockedArgon2Verify).not.toHaveBeenCalled();
+    expect(jwtService.sign).not.toHaveBeenCalled();
+    expect(refreshTokensRepository.list_refresh_tokens).toHaveLength(0);
+  });
+
+  it('deve lançar AppError 401 se o status do usuário não for ativo', async () => {
+    userRepository.list_users.push(
       makeUser({
+        id: 'user-2',
         props: {
-          email: 'luisfoco@gmail.com',
+          email: 'inativo@example.com',
+          name: 'Inativo',
           password_hash: 'hashed-password',
+          status: 'INATIVO',
         },
       }),
     );
-    const signInService = new SignInService(
-      user_repository,
-      jwt_service as any,
-      refresh_token_repository,
+
+    await expect(
+      sut.execute({
+        email: 'inativo@example.com',
+        password: 'SecretPassword123!',
+      }),
+    ).rejects.toEqual(new AppError('Credenciais inválidas', 401));
+
+    expect(mockedArgon2Verify).not.toHaveBeenCalled();
+    expect(jwtService.sign).not.toHaveBeenCalled();
+    expect(refreshTokensRepository.list_refresh_tokens).toHaveLength(0);
+  });
+
+  it('deve lançar AppError 401 se a senha for inválida', async () => {
+    userRepository.list_users.push(
+      makeUser({
+        id: 'user-3',
+        props: {
+          email: 'luiz@example.com',
+          name: 'Luiz',
+          password_hash: 'hashed-password',
+          status: 'ativo',
+        },
+      }),
     );
-    const result = await signInService.execute({
-      email: 'luisfoco@gmail.com',
-      password: 'hashed-password',
-    });
-    expect(result.access_token).toBe(undefined);
-    expect(result.refresh_token).toBe(undefined);
-    expect(argon2.verify).toHaveBeenCalledTimes(1);
-    expect(argon2.verify).toHaveBeenCalledWith(
-      'hashed-password',
-      'hashed-password',
-    );
-    expect(jwt_service.sign).toHaveBeenCalledTimes(1);
+    mockedArgon2Verify.mockResolvedValue(false);
+    await expect(
+      sut.execute({
+        email: 'luiz@example.com',
+        password: 'WrongPassword',
+      }),
+    ).rejects.toEqual(new AppError('Credenciais inválidas', 401));
+
+    expect(jwtService.sign).not.toHaveBeenCalled();
+    expect(refreshTokensRepository.list_refresh_tokens).toHaveLength(0);
   });
 });

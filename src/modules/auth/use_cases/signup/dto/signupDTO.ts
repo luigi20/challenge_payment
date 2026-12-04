@@ -41,18 +41,4 @@ export class SignupDTO {
   @MinLength(2)
   @MaxLength(150)
   name: string;
-
-  @ApiProperty({
-    description: 'CPF ou CNPJ do usuário.',
-    examples: ['123.456.789-00', '00.000.000/E08G-12'],
-    maxLength: 18,
-  })
-  @IsString()
-  @Matches(
-    /^(?:\d{11}|\d{3}\.\d{3}\.\d{3}-\d{2}|[A-Z0-9]{12}\d{2}|[A-Z0-9]{2}\.[A-Z0-9]{3}\.[A-Z0-9]{3}\/[A-Z0-9]{4}-\d{2})$/,
-    {
-      message: 'O documento deve ser um CPF ou CNPJ em formato válido.',
-    },
-  )
-  document: string;
 }

@@ -51,6 +51,8 @@ export class SignInService {
     const refresh_token = this.jwt_service.sign(
       {
         sub: user.id,
+        email: user.email,
+        name: user.name,
         type: 'refresh',
         iss: 'saas-auth',
       },
