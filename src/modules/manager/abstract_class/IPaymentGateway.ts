@@ -2,10 +2,6 @@ export abstract class IPaymentGateway {
   abstract createCharge(
     input: ICreateGatewayChargeInput,
   ): Promise<IGatewayChargeResponse>;
-
-  abstract updateCharge(
-    input: IUpdateGatewayChargeInput,
-  ): Promise<IGatewayChargeResponse>;
 }
 
 export interface ICreateGatewayChargeInput {
